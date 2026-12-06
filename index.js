@@ -8,9 +8,14 @@
 import express from "express";
 import { createApiApp } from "./server/app.js";
 import { createStore } from "./server/store.js";
+import pageHtml from "./vercel-page.js";
 
 const store = createStore();
 store.start();
 
 const app = createApiApp(store, { app: express() });
+app.get(["/", "/index.html"], (req, res) => {
+  res.type("html").send(pageHtml);
+});
+
 export default app;
