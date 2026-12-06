@@ -31,6 +31,8 @@ npm run verify       # self-test, exits non-zero on failure
 
 This repo includes a Vercel Express entry point (`index.js`) and a build script
 that copies the Vite output into `public/`, where Vercel serves static files.
+Commit the generated `public/index.html` and `public/assets/` files along with
+the source changes so they are present as static CDN assets in the deployment.
 The project settings should use the **Express** framework preset and the repo
 root (`./`). `vercel.json` selects `npm run build:vercel`; no environment
 variables are required for the demo. The existing local `npm run dev` and

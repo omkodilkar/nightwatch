@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nightwatch — Security Operations</title>
+    <script type="module" crossorigin src="/assets/index--wWWhso0.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-CDis1NzE.css">
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-name">Nightwatch</span>
+          <span class="brand-sub">Security Operations</span>
+        </div>
+
+        <div class="mode-group">
+          <div class="segmented" id="modes" role="group" aria-label="Response mode"></div>
+          <p class="mode-note" id="modeNote" title="">—</p>
+        </div>
+
+        <div class="topbar-mid">
+          <span class="status-chip" id="mStatus" title="Fleet status">Nominal</span>
+          <span class="guarantee" title="Destructive actions are never automated in any mode">
+            Destructive: always human
+          </span>
+        </div>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="btn btn-accent"
+            id="btnDemo"
+            title="Plays a scripted incident on a clean board and ends when every scripted incident has settled. Synthetic traffic pauses while it runs."
+          >
+            Run demo
+          </button>
+          <button
+            type="button"
+            class="btn policy-trigger"
+            id="btnPolicy"
+            aria-haspopup="dialog"
+            aria-expanded="false"
+            aria-controls="policyPanel"
+          >
+            Policy
+          </button>
+          <button
+            type="button"
+            class="btn"
+            id="btnTraffic"
+            aria-pressed="true"
+            title="Synthetic alert traffic"
+          >
+            Traffic: on
+          </button>
+          <button type="button" class="btn" id="btnReset" title="Clear alerts, incidents, holds, audit and counters">
+            Reset
+          </button>
+          <button
+            type="button"
+            class="btn"
+            id="btnStage"
+            aria-pressed="false"
+            title="Scale type for the room (P)"
+          >
+            Stage
+          </button>
+
+          <details class="menu" id="moreMenu">
+            <summary class="btn" aria-label="More actions">More</summary>
+            <div class="menu-panel">
+              <label class="analyst">
+                <span>Analyst</span>
+                <input id="analyst" type="text" value="Dana Reyes" maxlength="40" autocomplete="off" />
+              </label>
+              <button type="button" class="btn btn-quiet" id="btnSample">Load sample</button>
+              <button type="button" class="btn btn-quiet" id="btnImport">Import JSON</button>
+              <input type="file" id="fileImport" accept="application/json,.json" hidden />
+              <button type="button" class="btn btn-quiet" id="btnSimulate">Inject alert</button>
+              <p class="menu-note">Alerts and response actions are simulated locally.</p>
+            </div>
+          </details>
+
+          <span class="conn" id="conn" title="Live event stream"><i></i><span id="connText">Live</span></span>
+        </div>
+
+        <div class="policy-panel" id="policyPanel" role="dialog" aria-label="Response policy" hidden>
+          <div class="policy-head">
+            <h2>Policy</h2>
+            <button type="button" class="btn btn-quiet" id="btnPolicyClose">Close</button>
+          </div>
+          <div class="matrix" id="policyMatrix"></div>
+          <p class="policy-note">
+            Destructive actions are held in every mode. A mode switch releases safe and disruptive
+            holds the new mode would run on its own.
+          </p>
+        </div>
+      </header>
+
+      <section class="metrics" aria-label="Key metrics">
+        <div class="metric">
+          <span class="metric-label">Auto-contained</span>
+          <b class="metric-value" id="mAuto">0</b>
+        </div>
+        <div class="metric">
+          <span class="metric-label" title="Active approvals needing a decision">Awaiting you</span>
+          <b class="metric-value" id="mAwaiting">0</b>
+        </div>
+        <div class="metric">
+          <span class="metric-label" title="Terminally deferred incidents. No destructive action was taken.">Held</span>
+          <b class="metric-value" id="mHeld">0</b>
+        </div>
+        <div class="metric">
+          <span class="metric-label" title="Mean opened-to-resolved time for engine-only containment">Time to contain</span>
+          <b class="metric-value" id="mContain">—</b>
+        </div>
+        <div class="metric">
+          <span class="metric-label" title="engine / (engine + assisted + human + deferred)">Autonomy</span>
+          <b class="metric-value" id="mAutonomy">—</b>
+        </div>
+      </section>
+
+      <section class="approval-bar" id="approvalBar" aria-live="assertive" hidden>
+        <div class="approval-main">
+          <span class="approval-kicker">Waiting for you</span>
+          <span class="approval-action" id="apAction">—</span>
+          <span class="tier" id="apTier">—</span>
+          <span class="mono approval-host" id="apHost">—</span>
+          <span class="mono approval-count" id="apCount">—</span>
+          <span class="meta approval-more" id="apMore"></span>
+        </div>
+        <div class="approval-actions">
+          <button type="button" class="btn btn-danger" id="apDeny">Deny</button>
+          <button type="button" class="btn btn-accent" id="apApprove">Approve</button>
+        </div>
+      </section>
+
+      <main class="workspace">
+        <section class="panel panel-alerts" aria-label="Alert feed and analyst summary">
+          <div class="panel-head">
+            <h2>Alert feed</h2>
+            <span class="mono meta" id="alertTotal">0 analyzed</span>
+            <span class="mono meta" id="rate">0/s</span>
+          </div>
+          <div class="scroll" id="alertList"></div>
+
+          <div class="summary-block">
+            <div class="panel-head">
+              <h2>Analyst summary</h2>
+              <span class="tag" id="summarySrc">—</span>
+            </div>
+            <p class="prose summary-text" id="summaryText">Compiling the overnight brief.</p>
+            <div class="summary-foot">
+              <span class="meta summary-meta" id="summaryMeta">—</span>
+              <button type="button" class="btn btn-quiet btn-compact" id="btnReadMore">Read more</button>
+              <button type="button" class="btn btn-quiet btn-compact" id="btnSummary">Regenerate</button>
+              <button type="button" class="btn btn-quiet btn-compact" id="btnReport">Shift report</button>
+            </div>
+          </div>
+
+          <div class="import-errors" id="importErrors" role="status" aria-live="polite" hidden></div>
+        </section>
+
+        <section class="panel panel-investigation" aria-label="Network and incident investigation">
+          <div class="map-block">
+            <div class="panel-head">
+              <h2>Network</h2>
+              <span class="mono meta" id="mapScope">31 nodes</span>
+            </div>
+            <div class="map" id="map">
+              <canvas
+                id="scene"
+                aria-label="Network topology. Affected and held hosts are highlighted; the incident queue lists the same hosts in text."
+              ></canvas>
+            </div>
+            <div class="map-legend">
+              <span><i class="swatch swatch-clean"></i>Normal</span>
+              <span><i class="swatch swatch-hit"></i>Affected</span>
+              <span><i class="swatch swatch-held"></i>Held</span>
+              <span><i class="swatch swatch-selected"></i>Selected</span>
+              <span class="map-hint">Drag to orbit · scroll to zoom · click a node</span>
+            </div>
+          </div>
+
+          <div class="investigation">
+            <div class="panel-head">
+              <h2>Incident</h2>
+              <span class="mono meta" id="incRef">No selection</span>
+            </div>
+            <div class="scroll" id="detail"></div>
+          </div>
+        </section>
+
+        <aside class="panel panel-queue" aria-label="Incident queue">
+          <div class="panel-head">
+            <h2>Incident queue</h2>
+            <span class="mono meta" id="incCount" title="Incidents retained in the queue">0</span>
+          </div>
+          <div class="tabs" id="queueTabs" role="tablist" aria-label="Incident queue filter">
+            <button type="button" role="tab" data-tab="action" aria-selected="true">Needs action</button>
+            <button type="button" role="tab" data-tab="all" aria-selected="false">All</button>
+            <button type="button" role="tab" data-tab="contained" aria-selected="false">Contained</button>
+          </div>
+          <div class="scroll" id="queueList" role="tabpanel" aria-live="polite"></div>
+          <div class="queue-foot" id="queueFoot">—</div>
+        </aside>
+      </main>
+    </div>
+
+    <div class="report" id="report" hidden>
+      <div class="report-sheet" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+        <header class="report-head">
+          <div>
+            <h2 id="reportTitle">Shift report</h2>
+            <p class="mono meta" id="reportMeta"></p>
+          </div>
+          <div class="report-actions">
+            <button type="button" class="btn" id="reportExport">Export JSON</button>
+            <button type="button" class="btn" id="reportPrint">Print</button>
+            <button type="button" class="btn btn-quiet" id="reportClose">Close</button>
+          </div>
+        </header>
+        <div class="report-body" id="reportBody"></div>
+      </div>
+    </div>
+
+  </body>
+</html>

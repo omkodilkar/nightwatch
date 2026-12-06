@@ -1,7 +1,5 @@
 node_modules/
 dist/
-/public/index.html
-/public/assets/
 .env
 .env.*
 *.log
