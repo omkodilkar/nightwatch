@@ -10,7 +10,7 @@ import express from "express";
 import { generateSummary } from "./summary.js";
 
 export function createApiApp(store, options = {}) {
-  const app = express();
+  const app = options.app ?? express();
   const summaryTtlMs = Number(options.summaryTtlMs ?? 20_000);
   let summaryCache = { at: 0, value: null };
 

@@ -27,6 +27,26 @@ npm start            # serve dist/ + the API from one process
 npm run verify       # self-test, exits non-zero on failure
 ```
 
+## Deploying the demo to Vercel
+
+This repo includes a Vercel Express entry point (`index.js`) and a build script
+that copies the Vite output into `public/`, where Vercel serves static files.
+The project settings should use the **Express** framework preset and the repo
+root (`./`). `vercel.json` selects `npm run build:vercel`; no environment
+variables are required for the demo. The existing local `npm run dev` and
+`npm start` commands are unchanged.
+
+**Vercel demo limitation:** the incident store and timers are in memory. Vercel
+may reuse a warm Function instance, but it can also pause or scale instances;
+data is not durable and separate instances do not share the same board. Treat
+the hosted build as a single-session demo. A durable multi-user deployment
+needs shared database and event storage. The API is unauthenticated and the
+controls can reset or change the simulated board, so share it as a demo only.
+
+After connecting the GitHub repo, push a commit to `main`; Vercel will build the
+deployment from that commit. If the Vercel screen still shows **Vite**, change
+the framework preset to **Express** before deploying.
+
 The server binds to `127.0.0.1` by default. Its control endpoints are
 unauthenticated by design: **do not set `HOST=0.0.0.0` or put this on a shared
 network.** Anyone who can reach the port can inject alerts, approve holds, change
