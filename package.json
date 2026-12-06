@@ -1,0 +1,22 @@
+{
+  "name": "nightwatch",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server/index.js",
+    "build": "vite build",
+    "start": "node server/index.js --prod",
+    "verify": "node server/verify.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "vite": "^7.1.7"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

@@ -1,0 +1,12 @@
+[
+  { "rule": "ssh_bruteforce", "host": "API-01", "source": "203.0.113.44" },
+  { "rule": "port_scan", "host": "API-01", "source": "203.0.113.44" },
+  { "rule": "malware_hash", "host": "WKS-0113", "source": "203.0.113.87" },
+  { "rule": "lateral_movement", "host": "WKS-0113", "source": "10.20.4.113" },
+  { "rule": "credential_stuffing", "host": "VPN-01", "source": "198.51.100.23" },
+  { "rule": "impossible_travel", "host": "VPN-01", "source": "198.51.100.23" },
+  { "rule": "ransomware", "host": "BACKUP-01", "source": "192.0.2.77" },
+  { "rule": "priv_escalation", "host": "BACKUP-01", "source": "192.0.2.77" },
+  { "rule": "phishing_click", "host": "MAIL-01", "source": "198.51.100.91" },
+  { "rule": "dns_tunnel", "host": "SIEM-01", "source": "203.0.113.150" }
+]
